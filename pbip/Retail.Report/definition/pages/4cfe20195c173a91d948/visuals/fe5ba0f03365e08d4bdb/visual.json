@@ -1,0 +1,55 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "fe5ba0f03365e08d4bdb",
+  "position": {
+    "x": 897.22222222222229,
+    "y": 263.88888888888891,
+    "z": 3,
+    "height": 316.66666666666669,
+    "width": 280.55555555555554,
+    "tabOrder": 3
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Taxa cancelamento"
+                }
+              },
+              "queryRef": "Medidas.Taxa cancelamento",
+              "nativeQueryRef": "Taxa cancelamento"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "43a68ff50c27bd9f50fb",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Medidas"
+              }
+            },
+            "Property": "Taxa cancelamento"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

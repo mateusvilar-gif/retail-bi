@@ -1,0 +1,7 @@
+**/.pbi/
+data/*.xlsx
+data/*.zip
+data/*.zip.part
+__pycache__/
+*.pyc
+.venv/

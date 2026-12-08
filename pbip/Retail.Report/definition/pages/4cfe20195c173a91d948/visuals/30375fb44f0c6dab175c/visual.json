@@ -1,0 +1,55 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "30375fb44f0c6dab175c",
+  "position": {
+    "x": 309,
+    "y": 0,
+    "z": 4,
+    "height": 280,
+    "width": 280,
+    "tabOrder": 4
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Clientes identificados"
+                }
+              },
+              "queryRef": "Medidas.Clientes identificados",
+              "nativeQueryRef": "Clientes identificados"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "a8a15641beb5b6f8e882",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Medidas"
+              }
+            },
+            "Property": "Clientes identificados"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

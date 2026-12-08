@@ -1,0 +1,557 @@
+{
+  "compatibilityLevel": 1606,
+  "model": {
+    "annotations": [
+      {
+        "name": "PBI_QueryOrder",
+        "value": "[\"FatoVendas\",\"DimProduto\",\"DimCliente\",\"DimPais\",\"DimCalendario\",\"Medidas\",\"CaminhoArquivo\",\"Base\"]"
+      },
+      {
+        "name": "__PBI_TimeIntelligenceEnabled",
+        "value": "1"
+      },
+      {
+        "name": "PBI_ProTooling",
+        "value": "[\"DevMode\"]"
+      }
+    ],
+    "culture": "pt-BR",
+    "dataAccessOptions": {
+      "legacyRedirects": true,
+      "returnErrorValuesAsNull": true
+    },
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "expressions": [
+      {
+        "name": "CaminhoArquivo",
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Text"
+          }
+        ],
+        "expression": "\"C:\\Users\\lefac\\Downloads\\RetailBI_Mateus_Vilar_Revisado\\RetailBI\\data\\Online Retail.xlsx\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]",
+        "kind": "m",
+        "lineageTag": "756a800e-b395-452f-b961-34d8d1d0f49a"
+      },
+      {
+        "name": "Base",
+        "expression": [
+          "let",
+          "    Fonte = Excel.Workbook(File.Contents(CaminhoArquivo), null, true),",
+          "    Planilha = Fonte{[Item=\"Online Retail\",Kind=\"Sheet\"]}[Data],",
+          "    Cabecalho = Table.PromoteHeaders(Planilha, [PromoteAllScalars=true]),",
+          "    Renomeado = Table.RenameColumns(Cabecalho, {{\"InvoiceNo\",\"pedido\"},{\"StockCode\",\"produto_id\"},{\"Description\",\"descricao\"},{\"Quantity\",\"quantidade\"},{\"InvoiceDate\",\"data_hora\"},{\"UnitPrice\",\"preco_unitario\"},{\"CustomerID\",\"cliente_id\"},{\"Country\",\"pais\"}}),",
+          "    Tipos = Table.TransformColumnTypes(Renomeado, {{\"pedido\",type text},{\"produto_id\",type text},{\"descricao\",type text},{\"quantidade\",Int64.Type},{\"data_hora\",type datetime},{\"preco_unitario\",Currency.Type},{\"cliente_id\",type text},{\"pais\",type text}}, \"en-GB\"),",
+          "    Textos = Table.TransformColumns(Tipos, {{\"pedido\", each if _ = null then null else Text.Trim(_), type text},{\"produto_id\", each if _ = null then null else Text.Upper(Text.Trim(_)), type text},{\"descricao\", each if _ = null or Text.Trim(_) = \"\" then \"Sem descricao\" else Text.Trim(_), type text},{\"cliente_id\", each if _ = null or Text.Trim(_) = \"\" then \"DESCONHECIDO\" else Text.Trim(_), type text},{\"pais\", each if _ = null or Text.Trim(_) = \"\" then \"Desconhecido\" else Text.Trim(_), type text}}),",
+          "    Validos = Table.SelectRows(Textos, each [pedido] <> null and [pedido] <> \"\" and [produto_id] <> null and [produto_id] <> \"\" and [data_hora] <> null and [quantidade] <> null and [preco_unitario] <> null and [preco_unitario] > 0 and [quantidade] <> 0),",
+          "    SemDuplicatas = Table.Distinct(Validos),",
+          "    Data = Table.AddColumn(SemDuplicatas,\"data\", each Date.From([data_hora]), type date),",
+          "    Status = Table.AddColumn(Data,\"status\", each if Text.StartsWith(Text.Upper([pedido]),\"C\") or [quantidade] < 0 then \"Cancelamento\" else \"Venda\", type text),",
+          "    Valor = Table.AddColumn(Status,\"valor\", each Number.Abs([quantidade])*[preco_unitario], Currency.Type)",
+          "in Valor"
+        ],
+        "kind": "m",
+        "lineageTag": "4a26e38c-ac82-4811-aa65-2a8119f4e05f"
+      }
+    ],
+    "relationships": [
+      {
+        "name": "70b8a17c-aeba-4840-9514-348daa8675d4",
+        "fromColumn": "produto_id",
+        "fromTable": "FatoVendas",
+        "toColumn": "produto_id",
+        "toTable": "DimProduto"
+      },
+      {
+        "name": "8fc6fcdd-2a73-4fdc-a8a7-557c7de7d10c",
+        "fromColumn": "cliente_id",
+        "fromTable": "FatoVendas",
+        "toColumn": "cliente_id",
+        "toTable": "DimCliente"
+      },
+      {
+        "name": "08edb0c0-0fc4-4922-8371-bbb0ef48c78f",
+        "fromColumn": "pais",
+        "fromTable": "FatoVendas",
+        "toColumn": "pais",
+        "toTable": "DimPais"
+      },
+      {
+        "name": "a40c6a5e-1ee9-4221-9d0a-283d5e7a4520",
+        "fromColumn": "data",
+        "fromTable": "FatoVendas",
+        "toColumn": "data",
+        "toTable": "DimCalendario"
+      }
+    ],
+    "roles": [
+      {
+        "name": "Gerente Reino Unido",
+        "annotations": [
+          {
+            "name": "PBI_Id",
+            "value": "860bd5ddebb64ea2ab550f55ac7ec28d"
+          }
+        ],
+        "modelPermission": "read",
+        "tablePermissions": [
+          {
+            "name": "DimPais",
+            "filterExpression": "[mercado] = \"Reino Unido\""
+          }
+        ]
+      },
+      {
+        "name": "Gerente Internacional",
+        "annotations": [
+          {
+            "name": "PBI_Id",
+            "value": "96be07aeb1164ceebd557f99899f5be8"
+          }
+        ],
+        "modelPermission": "read",
+        "tablePermissions": [
+          {
+            "name": "DimPais",
+            "filterExpression": "[mercado] = \"Internacional\""
+          }
+        ]
+      }
+    ],
+    "sourceQueryCulture": "en-GB",
+    "tables": [
+      {
+        "name": "FatoVendas",
+        "columns": [
+          {
+            "name": "pedido",
+            "dataType": "string",
+            "lineageTag": "f029f175-21af-4994-970f-0d4f10f8a1be",
+            "sourceColumn": "pedido",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "produto_id",
+            "dataType": "string",
+            "lineageTag": "69975e62-66be-47e1-ab9c-d3fd85f8832a",
+            "sourceColumn": "produto_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "cliente_id",
+            "dataType": "string",
+            "lineageTag": "3ec29184-8eaa-4ca4-8c5a-c028e47667ef",
+            "sourceColumn": "cliente_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "pais",
+            "dataType": "string",
+            "lineageTag": "ce7e4c5f-188d-4cdd-b807-25b7c8b75759",
+            "sourceColumn": "pais",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "data",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ],
+            "dataType": "dateTime",
+            "formatString": "Short Date",
+            "lineageTag": "140d64d2-7fca-4fb3-ba87-2cd075e175c9",
+            "sourceColumn": "data",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "quantidade",
+            "dataType": "int64",
+            "lineageTag": "c9c2bf4a-4fd2-4266-85b5-06fdd59d2707",
+            "sourceColumn": "quantidade",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "preco_unitario",
+            "dataType": "decimal",
+            "lineageTag": "24bae322-018e-4723-b2d3-1adaf1427b45",
+            "sourceColumn": "preco_unitario",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "status",
+            "dataType": "string",
+            "lineageTag": "7d9621c1-5d69-41a5-874a-c3cca56b62dd",
+            "sourceColumn": "status",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "valor",
+            "dataType": "decimal",
+            "lineageTag": "9329e796-f42b-465f-bb40-7b05a2553b4f",
+            "sourceColumn": "valor",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "2c8e100d-f30b-454c-b3a1-6bc272d4e2cc",
+        "partitions": [
+          {
+            "name": "FatoVendas",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                " Fonte = Base,",
+                " Resultado = Table.SelectColumns(Fonte,{\"pedido\",\"produto_id\",\"cliente_id\",\"pais\",\"data\",\"quantidade\",\"preco_unitario\",\"status\",\"valor\"})",
+                "in Resultado"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "DimProduto",
+        "columns": [
+          {
+            "name": "produto_id",
+            "dataType": "string",
+            "lineageTag": "3ab04828-2d2f-4993-8adf-744bd6548f98",
+            "sourceColumn": "produto_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "descricao",
+            "dataType": "string",
+            "lineageTag": "a6bed91e-b943-41f6-a61a-5cb7b4788d64",
+            "sourceColumn": "descricao",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "42815b3f-3c76-45ae-ac84-4935c924fb8a",
+        "partitions": [
+          {
+            "name": "DimProduto",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                " Fonte = Table.SelectColumns(Base,{\"produto_id\",\"descricao\"}),",
+                " Resultado = Table.Group(Fonte,{\"produto_id\"},{{\"descricao\", each List.First(List.Sort(List.Distinct([descricao]))), type text}})",
+                "in Resultado"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "DimCliente",
+        "columns": [
+          {
+            "name": "cliente_id",
+            "dataType": "string",
+            "lineageTag": "517d4dcf-7673-4511-a925-de91900c253d",
+            "sourceColumn": "cliente_id",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "8b690bc7-0abf-4526-b80a-ac458edf9b83",
+        "partitions": [
+          {
+            "name": "DimCliente",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                " Resultado = Table.Distinct(Table.SelectColumns(Base,{\"cliente_id\"}))",
+                "in Resultado"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "DimPais",
+        "columns": [
+          {
+            "name": "pais",
+            "dataType": "string",
+            "lineageTag": "ae672faa-b96f-4328-8b15-52b4de86ac5b",
+            "sourceColumn": "pais",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "mercado",
+            "dataType": "string",
+            "lineageTag": "148c94f1-4156-4dd4-bebd-0fc3a917d905",
+            "sourceColumn": "mercado",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "8666eb63-6cc5-431f-a003-f5714f223ac0",
+        "partitions": [
+          {
+            "name": "DimPais",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                " Fonte = Table.Distinct(Table.SelectColumns(Base,{\"pais\"})),",
+                " Resultado = Table.AddColumn(Fonte,\"mercado\", each if [pais] = \"United Kingdom\" then \"Reino Unido\" else \"Internacional\", type text)",
+                "in Resultado"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "DimCalendario",
+        "columns": [
+          {
+            "name": "data",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ],
+            "dataType": "dateTime",
+            "formatString": "Short Date",
+            "isKey": true,
+            "lineageTag": "ee539782-d63b-46ab-a98a-c1ce1d2d9a05",
+            "sourceColumn": "data",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ano",
+            "dataType": "int64",
+            "lineageTag": "8bca1442-d6f8-4435-95b3-12e7546b9a69",
+            "sourceColumn": "ano",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "mes_num",
+            "dataType": "int64",
+            "lineageTag": "9b799d1a-6e29-41bb-927d-8262d8569213",
+            "sourceColumn": "mes_num",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "mes",
+            "dataType": "string",
+            "lineageTag": "c2c52ad1-5dee-49ac-976e-ced5a44a9b05",
+            "sortByColumn": "mes_num",
+            "sourceColumn": "mes",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ano_mes",
+            "dataType": "string",
+            "lineageTag": "85bb1ef8-ce61-48e9-a30b-0218bf4c717c",
+            "sourceColumn": "ano_mes",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "trimestre",
+            "dataType": "int64",
+            "lineageTag": "00375e60-371b-4474-a4f8-3ab5f4c781f3",
+            "sourceColumn": "trimestre",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "dia",
+            "dataType": "int64",
+            "lineageTag": "dc25d6a1-bafa-4e57-aba5-a403ea846f3b",
+            "sourceColumn": "dia",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "dia_semana",
+            "dataType": "string",
+            "lineageTag": "8a9f14cf-68a5-4dd7-85b4-8ebc42799db9",
+            "sourceColumn": "dia_semana",
+            "summarizeBy": "none"
+          }
+        ],
+        "dataCategory": "Time",
+        "lineageTag": "7126eb02-8375-42d7-98d4-db3c9c0adc7e",
+        "partitions": [
+          {
+            "name": "DimCalendario",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                " Inicio = #date(2010,1,1), Fim = #date(2011,12,31),",
+                " Datas = Table.FromList(List.Dates(Inicio,Duration.Days(Fim-Inicio)+1,#duration(1,0,0,0)),Splitter.SplitByNothing(),{\"data\"}),",
+                " Tipo = Table.TransformColumnTypes(Datas,{{\"data\",type date}}),",
+                " Ano = Table.AddColumn(Tipo,\"ano\",each Date.Year([data]),Int64.Type),",
+                " Mes = Table.AddColumn(Ano,\"mes_num\",each Date.Month([data]),Int64.Type),",
+                " Nome = Table.AddColumn(Mes,\"mes\",each Date.ToText([data],\"MMM\",\"pt-BR\"),type text),",
+                " AnoMes = Table.AddColumn(Nome,\"ano_mes\",each Date.ToText([data],\"yyyy-MM\"),type text),",
+                " Trimestre = Table.AddColumn(AnoMes,\"trimestre\",each Date.QuarterOfYear([data]),Int64.Type),",
+                " Dia = Table.AddColumn(Trimestre,\"dia\",each Date.Day([data]),Int64.Type),",
+                " Resultado = Table.AddColumn(Dia,\"dia_semana\",each Date.DayOfWeekName([data],\"pt-BR\"),type text)",
+                "in Resultado"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Medidas",
+        "columns": [
+          {
+            "name": "auxiliar",
+            "dataType": "int64",
+            "isHidden": true,
+            "lineageTag": "241130ed-bb8d-40e1-86f6-897958dc79f4",
+            "sourceColumn": "auxiliar",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "7d743c75-03e9-4506-82f9-ded32a5f7294",
+        "measures": [
+          {
+            "name": "Linhas",
+            "expression": "COUNTROWS(FatoVendas)",
+            "formatString": "0",
+            "lineageTag": "6ef6fb08-720c-476c-af94-a1e228250c71"
+          },
+          {
+            "name": "Pedidos",
+            "expression": "CALCULATE(DISTINCTCOUNT(FatoVendas[pedido]), FatoVendas[status] = \"Venda\")",
+            "formatString": "0",
+            "lineageTag": "cdcc2cd0-b155-4c27-a4e8-bc4953feedb8"
+          },
+          {
+            "name": "Produtos",
+            "expression": "DISTINCTCOUNT(FatoVendas[produto_id])",
+            "formatString": "0",
+            "lineageTag": "d65fd3e2-cb88-4044-8094-dc8e1c4d01bd"
+          },
+          {
+            "name": "Preco medio",
+            "expression": "AVERAGE(FatoVendas[preco_unitario])",
+            "formatString": "£#,0.00",
+            "lineageTag": "ec66a931-e7d1-4037-b3a9-beecc14540b1"
+          },
+          {
+            "name": "Valor movimentado",
+            "expression": "SUM(FatoVendas[valor])",
+            "formatString": "£#,0.00",
+            "lineageTag": "8ccfa0a4-720c-4eb5-978b-a8e98658b001"
+          },
+          {
+            "name": "Quantidade liquida",
+            "expression": "SUM(FatoVendas[quantidade])",
+            "formatString": "0",
+            "lineageTag": "c1d11db9-969f-4013-a9f6-ad576cacfb94"
+          },
+          {
+            "name": "Receita bruta",
+            "expression": "CALCULATE(SUM(FatoVendas[valor]), FatoVendas[status] = \"Venda\")",
+            "formatString": "£#,0.00",
+            "lineageTag": "bdd774e9-7900-40a4-a75f-f795cf503cfd"
+          },
+          {
+            "name": "Cancelamentos",
+            "expression": "CALCULATE(SUM(FatoVendas[valor]), FatoVendas[status] = \"Cancelamento\")",
+            "formatString": "£#,0.00",
+            "lineageTag": "a4b3a980-0024-46eb-82eb-d1117b797d56"
+          },
+          {
+            "name": "Receita liquida",
+            "description": "Receita bruta menos valor de cancelamentos, em GBP; não representa lucro.",
+            "expression": "[Receita bruta] - [Cancelamentos]",
+            "formatString": "£#,0.00",
+            "lineageTag": "ef54247e-c202-4777-b09f-deaffde52b74"
+          },
+          {
+            "name": "Ticket medio",
+            "expression": "DIVIDE([Receita bruta], [Pedidos])",
+            "formatString": "£#,0.00",
+            "lineageTag": "31390eea-4354-46f2-b17c-11974be5b548"
+          },
+          {
+            "name": "Taxa cancelamento",
+            "description": "Valor cancelado dividido pela receita bruta; não é percentual de pedidos.",
+            "expression": "DIVIDE([Cancelamentos], [Receita bruta])",
+            "formatString": "0.0%",
+            "lineageTag": "be0bb798-646f-44c0-852f-48755da19a5c"
+          },
+          {
+            "name": "Receita YTD",
+            "expression": "TOTALYTD([Receita liquida], DimCalendario[data])",
+            "formatString": "£#,0.00",
+            "lineageTag": "499e051c-dd84-4962-a1f5-0c57fc4fa8ca"
+          },
+          {
+            "name": "Receita MTD",
+            "expression": "TOTALMTD([Receita liquida], DimCalendario[data])",
+            "formatString": "£#,0.00",
+            "lineageTag": "91df2ac3-e4a1-4b0a-a742-58c97b0905f8"
+          },
+          {
+            "name": "Receita mes anterior",
+            "expression": "CALCULATE([Receita liquida], DATEADD(DimCalendario[data], -1, MONTH))",
+            "formatString": "£#,0.00",
+            "lineageTag": "c367e6a0-fc47-4fd3-8999-dbc08b613293"
+          },
+          {
+            "name": "Crescimento MoM",
+            "description": "Comparação com o mês anterior quando o denominador é positivo.",
+            "expression": [
+              "// Compara somente se houver base positiva no mes anterior.",
+              "VAR Anterior = [Receita mes anterior]",
+              "RETURN IF(Anterior > 0, DIVIDE([Receita liquida]-Anterior,Anterior))"
+            ],
+            "formatString": "0.0%",
+            "lineageTag": "409fb9ba-383e-4a46-bbf4-3922da798621"
+          },
+          {
+            "name": "Receita Reino Unido",
+            "expression": "CALCULATE([Receita liquida], KEEPFILTERS(DimPais[mercado] = \"Reino Unido\"))",
+            "formatString": "£#,0.00",
+            "lineageTag": "03f9aff5-3f45-450e-9783-ae20cf8d0148"
+          },
+          {
+            "name": "Receita internacional",
+            "expression": "CALCULATE([Receita liquida], KEEPFILTERS(DimPais[mercado] = \"Internacional\"))",
+            "formatString": "£#,0.00",
+            "lineageTag": "22d1351f-f547-4afd-ab65-c8931ac7823e"
+          },
+          {
+            "name": "Participacao internacional",
+            "description": "Receita internacional sobre o total autorizado pelo RLS, removendo filtros de país.",
+            "expression": "DIVIDE([Receita internacional], CALCULATE([Receita liquida], REMOVEFILTERS(DimPais)))",
+            "formatString": "0.0%",
+            "lineageTag": "dd9c6f66-6ffd-4290-996c-77555aafa640"
+          },
+          {
+            "name": "Clientes identificados",
+            "expression": "CALCULATE(DISTINCTCOUNT(FatoVendas[cliente_id]), FatoVendas[cliente_id] <> \"DESCONHECIDO\", FatoVendas[status] = \"Venda\")",
+            "formatString": "0",
+            "lineageTag": "deb12afb-0729-44ba-afae-78f4a82bb07c"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Medidas",
+            "mode": "import",
+            "source": {
+              "expression": "#table(type table [auxiliar = Int64.Type], {{1}})",
+              "type": "m"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

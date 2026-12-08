@@ -1,0 +1,13 @@
+{
+  "name": "Retail Executivo",
+  "dataColors": [
+    "#087E8B",
+    "#245580",
+    "#E9A23B",
+    "#687A90",
+    "#A3404A"
+  ],
+  "background": "#F4F7FA",
+  "foreground": "#172B42",
+  "tableAccent": "#087E8B"
+}

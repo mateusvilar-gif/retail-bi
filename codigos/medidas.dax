@@ -1,0 +1,39 @@
+Linhas = COUNTROWS(FatoVendas)
+
+Pedidos = CALCULATE(DISTINCTCOUNT(FatoVendas[pedido]), FatoVendas[status] = "Venda")
+
+Produtos = DISTINCTCOUNT(FatoVendas[produto_id])
+
+Preco medio = AVERAGE(FatoVendas[preco_unitario])
+
+Valor movimentado = SUM(FatoVendas[valor])
+
+Quantidade liquida = SUM(FatoVendas[quantidade])
+
+Receita bruta = CALCULATE(SUM(FatoVendas[valor]), FatoVendas[status] = "Venda")
+
+Cancelamentos = CALCULATE(SUM(FatoVendas[valor]), FatoVendas[status] = "Cancelamento")
+
+Receita liquida = [Receita bruta] - [Cancelamentos]
+
+Ticket medio = DIVIDE([Receita bruta], [Pedidos])
+
+Taxa cancelamento = DIVIDE([Cancelamentos], [Receita bruta])
+
+Receita YTD = TOTALYTD([Receita liquida], DimCalendario[data])
+
+Receita MTD = TOTALMTD([Receita liquida], DimCalendario[data])
+
+Receita mes anterior = CALCULATE([Receita liquida], DATEADD(DimCalendario[data], -1, MONTH))
+
+Crescimento MoM = // Compara somente se houver base positiva no mes anterior.
+VAR Anterior = [Receita mes anterior]
+RETURN IF(Anterior > 0, DIVIDE([Receita liquida]-Anterior,Anterior))
+
+Receita Reino Unido = CALCULATE([Receita liquida], KEEPFILTERS(DimPais[mercado] = "Reino Unido"))
+
+Receita internacional = CALCULATE([Receita liquida], KEEPFILTERS(DimPais[mercado] = "Internacional"))
+
+Participacao internacional = DIVIDE([Receita internacional], CALCULATE([Receita liquida], REMOVEFILTERS(DimPais)))
+
+Clientes identificados = CALCULATE(DISTINCTCOUNT(FatoVendas[cliente_id]), FatoVendas[cliente_id] <> "DESCONHECIDO", FatoVendas[status] = "Venda")
